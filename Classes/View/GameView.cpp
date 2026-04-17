@@ -1,0 +1,208 @@
+#include "GameView.h"
+#include "ui/CocosGUI.h"
+
+USING_NS_CC;
+using namespace ui;
+
+GameView::GameView() 
+    : _tableauArea(nullptr), _handPileArea(nullptr)
+    , _handTopCardView(nullptr), _undoButton(nullptr) 
+{}
+
+GameView::~GameView() {}
+
+GameView* GameView::create()
+{
+    GameView* v = new GameView();
+    if (v && v->init()) { v->autorelease(); return v; }
+    CC_SAFE_DELETE(v);
+    return nullptr;
+}
+
+bool GameView::init()
+{
+    if (!Node::init()) return false;
+    setupLayout();
+    return true;
+}
+
+void GameView::setupLayout()
+{
+    createBackground();
+    createTableauArea();
+    createHandPileArea();
+    createUndoButton();
+}
+
+void GameView::createBackground()
+{
+    auto bg = Sprite::create();
+    bg->setTextureRect(Rect(0, 0, DESIGN_WIDTH, DESIGN_HEIGHT));
+    bg->setColor(Color3B(34, 85, 51));
+    bg->setPosition(Vec2(DESIGN_WIDTH/2, DESIGN_HEIGHT/2));
+    addChild(bg, -1);
+}
+
+void GameView::createTableauArea()
+{
+    _tableauArea = Node::create();
+    _tableauArea->setPosition(Vec2(DESIGN_WIDTH/2, DESIGN_HEIGHT - TABLEAU_HEIGHT/2));
+    addChild(_tableauArea, 1);
+}
+
+void GameView::createHandPileArea()
+{
+    _handPileArea = Node::create();
+    // 手牌区位于底部
+    _handPileArea->setPosition(Vec2(DESIGN_WIDTH/2, HAND_PILE_HEIGHT/2 + 80));
+    addChild(_handPileArea, 2);
+}
+
+void GameView::createUndoButton()
+{
+    _undoButton = Button::create();
+    _undoButton->setTitleText("回退");
+    _undoButton->setTitleFontSize(36);
+    _undoButton->setPosition(Vec2(DESIGN_WIDTH - 120, DESIGN_HEIGHT - 80));
+    _undoButton->addClickEventListener(CC_CALLBACK_1(GameView::onUndoButtonClicked, this));
+    addChild(_undoButton, 10);
+    updateUndoButton(false);
+}
+
+void GameView::onUndoButtonClicked(Ref*) { if (_undoCallback) _undoCallback(); }
+
+void GameView::updateUndoButton(bool can)
+{
+    if (_undoButton) {
+        _undoButton->setEnabled(can);
+        _undoButton->setTitleColor(can ? Color3B::WHITE : Color3B(128,128,128));
+    }
+}
+
+Vec2 GameView::getTableauCardPosition(int index) const
+{
+    int col = index % 7;
+    int row = index / 7;
+    float x = -DESIGN_WIDTH/2 + CARD_WIDTH/2 + 20 + col * (CARD_WIDTH + 10);
+    float y = TABLEAU_HEIGHT/2 - CARD_HEIGHT/2 - 20 - row * (CARD_HEIGHT * 0.3f);
+    return Vec2(x, y);
+}
+
+// 手牌区顶部牌位置（最右侧）
+Vec2 GameView::getHandTopCardPosition() const 
+{ 
+    // 顶部牌在手牌区的最右侧
+    float offset = (HAND_CARDS_DISPLAY - 1) * (CARD_WIDTH + 5);
+    return Vec2(offset, 0); 
+}
+
+// 手牌区指定索引的牌位置
+Vec2 GameView::getHandCardPosition(int index) const
+{
+    if (index < 0) return getHandTopCardPosition();
+    float x = index * (CARD_WIDTH + 5);
+    return Vec2(x, 0);
+}
+
+void GameView::updateTableauCards(const std::vector<Card>& cards)
+{
+    for (auto v : _tableauCardViews) if (v) v->removeFromParent();
+    _tableauCardViews.clear();
+    
+    for (int i = 0; i < (int)cards.size(); ++i) {
+        auto cv = CardView::create(cards[i], CARD_WIDTH, CARD_HEIGHT);
+        cv->setIndex(i);
+        cv->setPosition(getTableauCardPosition(i));
+        cv->setClickCallback([this](CardView* v) { onTableauCardClicked(v); });
+        _tableauArea->addChild(cv, i);
+        _tableauCardViews.push_back(cv);
+    }
+}
+
+// 需求1：更新手牌堆显示
+void GameView::updateHandPileCards(const std::vector<Card>& cards, int topIndex)
+{
+    // 清理旧的手牌视图
+    for (auto v : _handCardViews) if (v) v->removeFromParent();
+    _handCardViews.clear();
+    
+    // 计算要显示的牌的起始索引
+    int totalCards = (int)cards.size();
+    if (totalCards == 0) return;
+    
+    // 显示最后HAND_CARDS_DISPLAY张牌
+    int startIndex = std::max(0, totalCards - HAND_CARDS_DISPLAY);
+    int displayCount = std::min(HAND_CARDS_DISPLAY, totalCards);
+    
+    for (int i = 0; i < displayCount; ++i) {
+        int cardIndex = startIndex + i;
+        if (cardIndex >= totalCards) break;
+        
+        const Card& card = cards[cardIndex];
+        auto cv = CardView::create(card, CARD_WIDTH, CARD_HEIGHT);
+        cv->setIndex(cardIndex);
+        cv->setPosition(getHandCardPosition(i));
+        // 标记是否为顶部牌
+        if (cardIndex == totalCards - 1) {
+            cv->setHighlighted(true);
+        }
+        // 点击回调
+        cv->setClickCallback([this](CardView* v) { onHandCardClicked(v); });
+        _handPileArea->addChild(cv, i);
+        _handCardViews.push_back(cv);
+    }
+}
+
+void GameView::updateHandTopCard(const Card* card)
+{
+    if (!card) { 
+        if (_handTopCardView) _handTopCardView->setVisible(false); 
+        return; 
+    }
+    if (!_handTopCardView) {
+        _handTopCardView = CardView::create(*card, CARD_WIDTH, CARD_HEIGHT);
+        _handTopCardView->setPosition(getHandTopCardPosition());
+        _handPileArea->addChild(_handTopCardView, 100);
+    } else {
+        _handTopCardView->setCard(*card);
+        _handTopCardView->updateDisplay();
+        _handTopCardView->setVisible(true);
+    }
+}
+
+void GameView::onTableauCardClicked(CardView* v)
+{
+    if (_tableauCardClickCallback) _tableauCardClickCallback(v->getIndex());
+}
+
+// 需求1：手牌区点击处理
+void GameView::onHandCardClicked(CardView* cardView)
+{
+    if (_handCardClickCallback) {
+        _handCardClickCallback(cardView->getIndex());
+    }
+}
+
+CardView* GameView::getTableauCardView(int i)
+{
+    return (i >= 0 && i < (int)_tableauCardViews.size()) ? _tableauCardViews[i] : nullptr;
+}
+
+void GameView::moveCardToHandTop(CardView* cv, std::function<void()> cb)
+{
+    if (!cv) return;
+    cv->retain();
+    cv->removeFromParentAndCleanup(false);
+    _handPileArea->addChild(cv);
+    cv->release();
+    cv->moveTo(getHandTopCardPosition(), 0.3f, cb);
+}
+
+void GameView::clearAllCards()
+{
+    for (auto v : _tableauCardViews) if (v) v->removeFromParent();
+    _tableauCardViews.clear();
+    for (auto v : _handCardViews) if (v) v->removeFromParent();
+    _handCardViews.clear();
+    if (_handTopCardView) { _handTopCardView->removeFromParent(); _handTopCardView = nullptr; }
+}
