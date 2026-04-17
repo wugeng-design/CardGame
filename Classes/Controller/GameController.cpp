@@ -45,6 +45,12 @@ void GameController::initialize()
     _isAnimating = false;
     
     updateView();
+    
+    if (_gameView)
+    {
+        _gameView->updateScore(0);
+        _gameView->updateCombo(0);
+    }
 }
 
 void GameController::resetGame()
@@ -87,16 +93,22 @@ void GameController::executeFlipReplaceWithAnimation(int handIndex)
 {
     _isAnimating = true;
     
+    // 翻牌会中断连击
+    int previousScore = _gameData->getScore();
+    int previousCombo = _gameData->getCombo();
+    _gameData->resetCombo();
+    
+    if (_gameView)
+    {
+        _gameView->updateCombo(0);
+    }
+    
     // 创建并执行翻牌替换命令
-    auto command = std::make_unique<FlipCardCommand>(_gameData.get(), handIndex);
+    auto command = std::make_unique<FlipCardCommand>(_gameData.get(), handIndex, previousScore, previousCombo);
     if (_commandManager->executeCommand(std::move(command)))
     {
-        // 更新回退按钮
         _gameView->updateUndoButton(_commandManager->canUndo());
-        
-        // 刷新视图
         refreshHandPileView();
-        
         _isAnimating = false;
     }
     else
@@ -128,22 +140,42 @@ void GameController::executeMatchWithAnimation(int tableauIndex)
     
     // 保存被匹配的牌信息
     Card matchedCard = _gameData->getTableauCard(tableauIndex);
+    const Card* handTopCard = _gameData->getHandTopCard();
     int originalIndex = tableauIndex;
     
+    // 检查是否涉及大小王
+    bool isJokerMatch = matchedCard.isJoker() || (handTopCard && handTopCard->isJoker());
+    
+    // 保存执行前的状态
+    int previousScore = _gameData->getScore();
+    int previousCombo = _gameData->getCombo();
+    
+    // 计算得分
+    int score = _gameData->calculateMatchScore(tableauIndex);
+    
+    // 增加连击
+    _gameData->incrementCombo();
+    _gameData->addScore(score);
+    
+    if (_gameView)
+    {
+        _gameView->showScorePopup(score, isJokerMatch);
+        _gameView->updateScore(_gameData->getScore());
+        _gameView->updateCombo(_gameData->getCombo());
+    }
+    
     // 创建并执行匹配命令
-    auto command = std::make_unique<MatchCardCommand>(_gameData.get(), tableauIndex);
+    auto command = std::make_unique<MatchCardCommand>(
+        _gameData.get(), tableauIndex, 
+        previousScore, previousCombo, score, isJokerMatch);
     if (_commandManager->executeCommand(std::move(command)))
     {
-        // 更新回退按钮
         _gameView->updateUndoButton(_commandManager->canUndo());
         
-        // 播放移动动画
         CardView* cardView = _gameView->getTableauCardView(originalIndex);
         if (cardView)
         {
-            // 将卡牌移动到手牌区顶部
             _gameView->moveCardToHandTop(cardView, [this, originalIndex]() {
-                // 动画完成后更新视图
                 this->refreshTableauView();
                 this->refreshHandPileView();
                 _isAnimating = false;
@@ -151,7 +183,6 @@ void GameController::executeMatchWithAnimation(int tableauIndex)
         }
         else
         {
-            // 如果没有视图，直接更新
             refreshTableauView();
             refreshHandPileView();
             _isAnimating = false;
@@ -167,6 +198,12 @@ void GameController::updateView()
 {
     refreshTableauView();
     refreshHandPileView();
+    
+    if (_gameView && _gameData)
+    {
+        _gameView->updateScore(_gameData->getScore());
+        _gameView->updateCombo(_gameData->getCombo());
+    }
 }
 
 void GameController::refreshTableauView()

@@ -3,7 +3,11 @@
 #include <random>
 #include <chrono>
 
-GameData::GameData() : _lastMatchedTableauIndex(-1) {}
+GameData::GameData() 
+    : _lastMatchedTableauIndex(-1)
+    , _score(0)
+    , _combo(0)
+    , _lastMatchWithJoker(false) {}
 
 GameData::~GameData() {}
 
@@ -12,6 +16,9 @@ void GameData::initialize()
     _tableauCards.clear();
     _handPile.clear();
     _lastMatchedTableauIndex = -1;
+    _score = 0;
+    _combo = 0;
+    _lastMatchWithJoker = false;
     createDeck();
 }
 
@@ -26,6 +33,9 @@ void GameData::createDeck()
         }
     }
     
+    deck.emplace_back(CardType::JOKER_RED);
+    deck.emplace_back(CardType::JOKER_BLACK);
+    
     shuffleDeck(deck);
     
     for (int i = 0; i < 28 && i < static_cast<int>(deck.size()); ++i)
@@ -33,6 +43,37 @@ void GameData::createDeck()
     
     for (int i = 28; i < static_cast<int>(deck.size()); ++i)
         _handPile.push_back(deck[i]);
+}
+
+void GameData::addScore(int points)
+{
+    _score += points;
+}
+
+int GameData::calculateMatchScore(int tableauIndex) const
+{
+    if (tableauIndex < 0 || tableauIndex >= static_cast<int>(_tableauCards.size()))
+        return 0;
+    
+    const Card* handTop = getHandTopCard();
+    if (handTop == nullptr)
+        return 0;
+    
+    const Card& tableauCard = _tableauCards[tableauIndex];
+    
+    int score = BASE_SCORE;
+    
+    if (tableauCard.isJoker() || handTop->isJoker())
+    {
+        score *= JOKER_MULTIPLIER;
+    }
+    
+    if (_combo > 0)
+    {
+        score = static_cast<int>(score * (1.0f + _combo * 0.1f));
+    }
+    
+    return score;
 }
 
 void GameData::shuffleDeck(std::vector<Card>& deck)

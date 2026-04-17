@@ -6,7 +6,8 @@ using namespace ui;
 
 GameView::GameView() 
     : _tableauArea(nullptr), _handPileArea(nullptr)
-    , _handTopCardView(nullptr), _undoButton(nullptr) 
+    , _handTopCardView(nullptr), _undoButton(nullptr)
+    , _scoreLabel(nullptr), _comboLabel(nullptr)
 {}
 
 GameView::~GameView() {}
@@ -29,9 +30,69 @@ bool GameView::init()
 void GameView::setupLayout()
 {
     createBackground();
+    createScoreLabels();
     createTableauArea();
     createHandPileArea();
     createUndoButton();
+}
+
+void GameView::createScoreLabels()
+{
+    _scoreLabel = Label::createWithTTF("分数: 0", "fonts/arial.ttf", 48);
+    _scoreLabel->setPosition(Vec2(120, DESIGN_HEIGHT - 80));
+    _scoreLabel->setAnchorPoint(Vec2(0, 0.5f));
+    _scoreLabel->setColor(Color3B::WHITE);
+    addChild(_scoreLabel, 10);
+    
+    _comboLabel = Label::createWithTTF("", "fonts/arial.ttf", 36);
+    _comboLabel->setPosition(Vec2(120, DESIGN_HEIGHT - 140));
+    _comboLabel->setAnchorPoint(Vec2(0, 0.5f));
+    _comboLabel->setColor(Color3B(255, 215, 0));
+    _comboLabel->setVisible(false);
+    addChild(_comboLabel, 10);
+}
+
+void GameView::updateScore(int score)
+{
+    if (_scoreLabel) {
+        _scoreLabel->setString("分数: " + std::to_string(score));
+    }
+}
+
+void GameView::updateCombo(int combo)
+{
+    if (_comboLabel) {
+        if (combo > 0) {
+            _comboLabel->setString("连击: " + std::to_string(combo));
+            _comboLabel->setVisible(true);
+        } else {
+            _comboLabel->setVisible(false);
+        }
+    }
+}
+
+void GameView::showScorePopup(int points, bool isJokerBonus)
+{
+    std::string text = "+" + std::to_string(points);
+    if (isJokerBonus) {
+        text += " (大小王翻倍!)";
+    }
+    
+    auto popup = Label::createWithTTF(text, "fonts/arial.ttf", 42);
+    popup->setPosition(Vec2(DESIGN_WIDTH / 2, DESIGN_HEIGHT / 2));
+    popup->setColor(isJokerBonus ? Color3B(255, 215, 0) : Color3B::WHITE);
+    popup->setScale(0.5f);
+    addChild(popup, 100);
+    
+    auto scaleUp = ScaleTo::create(0.2f, 1.5f);
+    auto scaleDown = ScaleTo::create(0.1f, 1.2f);
+    auto fadeOut = FadeOut::create(0.5f);
+    auto moveUp = MoveBy::create(0.8f, Vec2(0, 100));
+    
+    auto spawn = Spawn::create(moveUp, fadeOut, nullptr);
+    auto sequence = Sequence::create(scaleUp, scaleDown, spawn, RemoveSelf::create(), nullptr);
+    
+    popup->runAction(sequence);
 }
 
 void GameView::createBackground()

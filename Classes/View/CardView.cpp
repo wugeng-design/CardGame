@@ -106,20 +106,49 @@ void CardView::setCardSize(float w, float h)
 
 void CardView::updateDisplay()
 {
-    if (_background) {
-        Color3B c = _highlighted ? Color3B(200, 255, 200) : Color3B(255, 255, 255);
-        if (_disabled) c = Color3B(180, 180, 180);
-        _background->setColor(c);
+    if (_card.isJoker())
+    {
+        if (_background) {
+            if (_card.isRedJoker()) {
+                _background->setColor(Color3B(255, 200, 200));
+            } else {
+                _background->setColor(Color3B(200, 200, 255));
+            }
+        }
+        if (_rankLabel) {
+            _rankLabel->setString(_card.getDisplayText());
+            _rankLabel->setPosition(Vec2(0, 0));
+            _rankLabel->setSystemFontSize(_cardWidth * 0.35f);
+            _rankLabel->setColor(_card.getColor());
+        }
+        if (_suitSprite) _suitSprite->setVisible(false);
+        if (_suitLabel) _suitLabel->setVisible(false);
     }
-    if (_rankLabel) {
-        _rankLabel->setString(Card::getRankDisplayText(_card.getRank()));
-        _rankLabel->setColor(_disabled ? Color3B(128,128,128) : _card.getColor());
+    else
+    {
+        if (_background) {
+            Color3B c = _highlighted ? Color3B(200, 255, 200) : Color3B(255, 255, 255);
+            if (_disabled) c = Color3B(180, 180, 180);
+            _background->setColor(c);
+        }
+        if (_rankLabel) {
+            _rankLabel->setString(Card::getRankDisplayText(_card.getRank()));
+            _rankLabel->setPosition(Vec2(-_cardWidth * 0.32f, _cardHeight * 0.36f));
+            _rankLabel->setSystemFontSize(28);
+            _rankLabel->setColor(_disabled ? Color3B(128,128,128) : _card.getColor());
+        }
+        updateSuitDisplay();
     }
-    updateSuitDisplay();
 }
 
 void CardView::updateSuitDisplay()
 {
+    if (_card.isJoker()) {
+        if (_suitSprite) _suitSprite->setVisible(false);
+        if (_suitLabel) _suitLabel->setVisible(false);
+        return;
+    }
+    
     Color3B c = _disabled ? Color3B(128,128,128) : _card.getColor();
     if (s_useImageSuit) {
         std::string path = getSuitImagePath(_card.getSuit());

@@ -8,6 +8,9 @@
 class GameData
 {
 public:
+    static constexpr int BASE_SCORE = 10;
+    static constexpr int JOKER_MULTIPLIER = 2;
+    
     GameData();
     ~GameData();
     
@@ -31,6 +34,17 @@ public:
     void removeTableauCard(int index);
     void setHandTopCard(const Card& card);
     void restoreTableauCard(int index, const Card& card);
+    
+    int getScore() const { return _score; }
+    void setScore(int score) { _score = score; }
+    void addScore(int points);
+    int calculateMatchScore(int tableauIndex) const;
+    bool wasLastMatchWithJoker() const { return _lastMatchWithJoker; }
+    void setLastMatchWithJoker(bool value) { _lastMatchWithJoker = value; }
+    int getCombo() const { return _combo; }
+    void setCombo(int combo) { _combo = combo; }
+    void incrementCombo() { _combo++; }
+    void resetCombo() { _combo = 0; }
 
 private:
     void createDeck();
@@ -39,6 +53,9 @@ private:
     std::vector<Card> _tableauCards;
     std::vector<Card> _handPile;
     int _lastMatchedTableauIndex;
+    int _score;
+    int _combo;
+    bool _lastMatchWithJoker;
 };
 
 #endif
