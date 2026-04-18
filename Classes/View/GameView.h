@@ -2,6 +2,7 @@
 #define __GAME_VIEW_H__
 
 #include "cocos2d.h"
+#include "ui/CocosGUI.h"
 #include "CardView.h"
 #include <vector>
 #include <functional>
@@ -23,11 +24,8 @@ public:
     void setHandCardClickCallback(HandCardClickCallback cb) { _handCardClickCallback = cb; }
     void setUndoCallback(UndoCallback cb) { _undoCallback = cb; }
     
-    // 更新桌面牌显示
     void updateTableauCards(const std::vector<Card>& cards);
-    // 更新手牌堆显示（需求1：显示所有手牌）
     void updateHandPileCards(const std::vector<Card>& cards, int topIndex);
-    // 更新顶部牌显示
     void updateHandTopCard(const Card* card);
     
     void moveCardToHandTop(CardView* cardView, std::function<void()> onComplete = nullptr);
@@ -38,11 +36,16 @@ public:
     cocos2d::Vec2 getHandCardPosition(int index) const;
     void clearAllCards();
     
+    void updateScore(int score);
+    void updateCombo(int combo);
+    void showScorePopup(int points, bool isJokerBonus);
+    
 private:
     GameView();
     ~GameView();
     void createBackground();
     void createUndoButton();
+    void createScoreLabels();
     void createTableauArea();
     void createHandPileArea();
     void onTableauCardClicked(CardView* cardView);
@@ -55,14 +58,18 @@ private:
     static constexpr float HAND_PILE_HEIGHT = 580.0f;
     static constexpr float CARD_WIDTH = 120.0f;
     static constexpr float CARD_HEIGHT = 168.0f;
-    static constexpr int HAND_CARDS_DISPLAY = 5;  // 手牌区显示的牌数量
+    static constexpr int HAND_CARDS_DISPLAY = 5;
     
     cocos2d::Node* _tableauArea;
     cocos2d::Node* _handPileArea;
     std::vector<CardView*> _tableauCardViews;
-    std::vector<CardView*> _handCardViews;  // 手牌区显示的牌
+    std::vector<CardView*> _handCardViews;
     CardView* _handTopCardView;
     cocos2d::ui::Button* _undoButton;
+    
+    cocos2d::Label* _scoreLabel;
+    cocos2d::Label* _comboLabel;
+    
     TableauCardClickCallback _tableauCardClickCallback;
     HandCardClickCallback _handCardClickCallback;
     UndoCallback _undoCallback;

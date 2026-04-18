@@ -3,8 +3,16 @@
 
 USING_NS_CC;
 
+static cocos2d::Size designResolutionSize = cocos2d::Size(1080, 2080);
+
 AppDelegate::AppDelegate() {}
 AppDelegate::~AppDelegate() {}
+
+void AppDelegate::initGLContextAttrs()
+{
+    GLContextAttrs glContextAttrs = {8, 8, 8, 8, 24, 8, 0};
+    GLView::setGLContextAttrs(glContextAttrs);
+}
 
 bool AppDelegate::applicationDidFinishLaunching()
 {
@@ -12,13 +20,18 @@ bool AppDelegate::applicationDidFinishLaunching()
     auto glview = director->getOpenGLView();
     
     if (!glview) {
-        glview = GLViewImpl::createWithRect("Card Game", Rect(0, 0, 1080, 2080), 0.5f);
+#if (CC_TARGET_PLATFORM == CC_PLATFORM_WIN32) || (CC_TARGET_PLATFORM == CC_PLATFORM_MAC) || (CC_TARGET_PLATFORM == CC_PLATFORM_LINUX)
+        glview = GLViewImpl::createWithRect("Card Game", cocos2d::Rect(0, 0, 540, 960));
+#else
+        glview = GLViewImpl::create("Card Game");
+#endif
         director->setOpenGLView(glview);
     }
     
-    glview->setDesignResolutionSize(1080, 2080, ResolutionPolicy::FIXED_WIDTH);
     director->setDisplayStats(true);
     director->setAnimationInterval(1.0f / 60.0f);
+    
+    glview->setDesignResolutionSize(designResolutionSize.width, designResolutionSize.height, ResolutionPolicy::FIXED_WIDTH);
     
     auto scene = GameScene::createScene();
     director->runWithScene(scene);

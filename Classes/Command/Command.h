@@ -19,7 +19,7 @@ public:
 class FlipCardCommand : public Command
 {
 public:
-    FlipCardCommand(GameData* gameData, int cardIndex);
+    FlipCardCommand(GameData* gameData, int cardIndex, int previousScore = 0, int previousCombo = 0);
     ~FlipCardCommand() override;
     bool execute() override;
     bool undo() override;
@@ -30,13 +30,17 @@ private:
     GameData* _gameData;
     int _cardIndex;
     Card _previousTopCard;
+    int _previousScore;
+    int _previousCombo;
     bool _executed;
 };
 
 class MatchCardCommand : public Command
 {
 public:
-    MatchCardCommand(GameData* gameData, int tableauIndex);
+    MatchCardCommand(GameData* gameData, int tableauIndex, 
+                     int previousScore = 0, int previousCombo = 0,
+                     int earnedScore = 0, bool isJokerMatch = false);
     ~MatchCardCommand() override;
     bool execute() override;
     bool undo() override;
@@ -48,6 +52,10 @@ private:
     int _tableauIndex;
     Card _matchedCard;
     Card _previousTopCard;
+    int _previousScore;
+    int _previousCombo;
+    int _earnedScore;
+    bool _isJokerMatch;
     bool _executed;
 };
 

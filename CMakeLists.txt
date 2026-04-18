@@ -61,6 +61,10 @@ target_link_libraries(${APP_NAME} cocos2d)
 
 target_include_directories(${APP_NAME}
     PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/Classes
+    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/Classes/Model
+    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/Classes/View
+    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/Classes/Controller
+    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/Classes/Command
     PRIVATE ${COCOS2DX_ROOT_PATH}/cocos/audio/include/
 )
 

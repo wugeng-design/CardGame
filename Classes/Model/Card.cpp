@@ -2,9 +2,11 @@
 
 USING_NS_CC;
 
-Card::Card() : _suit(Suit::SPADES), _rank(1) {}
+Card::Card() : _suit(Suit::SPADES), _rank(1), _type(CardType::NORMAL) {}
 
-Card::Card(Suit suit, int rank) : _suit(suit), _rank(rank) {}
+Card::Card(Suit suit, int rank) : _suit(suit), _rank(rank), _type(CardType::NORMAL) {}
+
+Card::Card(CardType type) : _suit(Suit::SPADES), _rank(0), _type(type) {}
 
 Card::~Card() {}
 
@@ -46,11 +48,19 @@ std::string Card::getRankDisplayText(int rank)
 
 std::string Card::getDisplayText() const
 {
+    if (_type == CardType::JOKER_RED)
+        return "大王";
+    if (_type == CardType::JOKER_BLACK)
+        return "小王";
     return getSuitSymbol() + getRankDisplayText(_rank);
 }
 
 Color3B Card::getColor() const
 {
+    if (_type == CardType::JOKER_RED)
+        return Color3B(255, 100, 100);
+    if (_type == CardType::JOKER_BLACK)
+        return Color3B(100, 100, 100);
     if (_suit == Suit::HEARTS || _suit == Suit::DIAMONDS)
         return Color3B(220, 50, 50);
     return Color3B(30, 30, 30);
@@ -58,6 +68,8 @@ Color3B Card::getColor() const
 
 bool Card::canMatchWith(const Card& other) const
 {
+    if (isJoker() || other.isJoker())
+        return true;
     int diff = std::abs(_rank - other.getRank());
     return diff == 1;
 }
