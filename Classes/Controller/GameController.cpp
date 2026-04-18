@@ -1,5 +1,6 @@
 #include "GameController.h"
 #include "Command.h"
+#include <memory>
 #include <algorithm>
 
 GameController* GameController::create(GameView* view)
@@ -17,8 +18,8 @@ GameController::GameController(GameView* view)
     : _gameView(view)
     , _isAnimating(false)
 {
-    _gameData = std::make_unique<GameData>();
-    _commandManager = std::make_unique<CommandManager>();
+    _gameData = std::unique_ptr<GameData>(new GameData());
+    _commandManager = std::unique_ptr<CommandManager>(new CommandManager());
     
     // 设置视图回调
     if (_gameView)
@@ -85,11 +86,11 @@ void GameController::onHandCardClicked(int index)
     if (index == topIndex) return;
     
     // 执行翻牌替换
-    executeFlipReplaceWithAnimation(index);
+    executeFlipWithAnimation(index);
 }
 
 // 需求1：执行翻牌替换并播放动画
-void GameController::executeFlipReplaceWithAnimation(int handIndex)
+void GameController::executeFlipWithAnimation(int handIndex)
 {
     _isAnimating = true;
     
@@ -104,7 +105,7 @@ void GameController::executeFlipReplaceWithAnimation(int handIndex)
     }
     
     // 创建并执行翻牌替换命令
-    auto command = std::make_unique<FlipCardCommand>(_gameData.get(), handIndex, previousScore, previousCombo);
+    auto command = std::unique_ptr<FlipCardCommand>(new FlipCardCommand(_gameData.get(), handIndex, previousScore, previousCombo));
     if (_commandManager->executeCommand(std::move(command)))
     {
         _gameView->updateUndoButton(_commandManager->canUndo());
@@ -165,9 +166,9 @@ void GameController::executeMatchWithAnimation(int tableauIndex)
     }
     
     // 创建并执行匹配命令
-    auto command = std::make_unique<MatchCardCommand>(
+    auto command = std::unique_ptr<MatchCardCommand>(new MatchCardCommand(
         _gameData.get(), tableauIndex, 
-        previousScore, previousCombo, score, isJokerMatch);
+        previousScore, previousCombo, score, isJokerMatch));
     if (_commandManager->executeCommand(std::move(command)))
     {
         _gameView->updateUndoButton(_commandManager->canUndo());

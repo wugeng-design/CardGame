@@ -4,6 +4,14 @@
 USING_NS_CC;
 using namespace ui;
 
+constexpr float GameView::DESIGN_WIDTH;
+constexpr float GameView::DESIGN_HEIGHT;
+constexpr float GameView::TABLEAU_HEIGHT;
+constexpr float GameView::HAND_PILE_HEIGHT;
+constexpr float GameView::CARD_WIDTH;
+constexpr float GameView::CARD_HEIGHT;
+constexpr int GameView::HAND_CARDS_DISPLAY;
+
 GameView::GameView() 
     : _tableauArea(nullptr), _handPileArea(nullptr)
     , _handTopCardView(nullptr), _undoButton(nullptr)
@@ -38,18 +46,22 @@ void GameView::setupLayout()
 
 void GameView::createScoreLabels()
 {
-    _scoreLabel = Label::createWithTTF("分数: 0", "fonts/arial.ttf", 48);
-    _scoreLabel->setPosition(Vec2(120, DESIGN_HEIGHT - 80));
-    _scoreLabel->setAnchorPoint(Vec2(0, 0.5f));
-    _scoreLabel->setColor(Color3B::WHITE);
-    addChild(_scoreLabel, 10);
+    _scoreLabel = Label::createWithSystemFont("分数: 0", "Arial", 48);
+    if (_scoreLabel) {
+        _scoreLabel->setPosition(Vec2(120, DESIGN_HEIGHT - 80));
+        _scoreLabel->setAnchorPoint(Vec2(0, 0.5f));
+        _scoreLabel->setColor(Color3B::WHITE);
+        addChild(_scoreLabel, 10);
+    }
     
-    _comboLabel = Label::createWithTTF("", "fonts/arial.ttf", 36);
-    _comboLabel->setPosition(Vec2(120, DESIGN_HEIGHT - 140));
-    _comboLabel->setAnchorPoint(Vec2(0, 0.5f));
-    _comboLabel->setColor(Color3B(255, 215, 0));
-    _comboLabel->setVisible(false);
-    addChild(_comboLabel, 10);
+    _comboLabel = Label::createWithSystemFont("", "Arial", 36);
+    if (_comboLabel) {
+        _comboLabel->setPosition(Vec2(120, DESIGN_HEIGHT - 140));
+        _comboLabel->setAnchorPoint(Vec2(0, 0.5f));
+        _comboLabel->setColor(Color3B(255, 215, 0));
+        _comboLabel->setVisible(false);
+        addChild(_comboLabel, 10);
+    }
 }
 
 void GameView::updateScore(int score)
@@ -78,21 +90,23 @@ void GameView::showScorePopup(int points, bool isJokerBonus)
         text += " (大小王翻倍!)";
     }
     
-    auto popup = Label::createWithTTF(text, "fonts/arial.ttf", 42);
-    popup->setPosition(Vec2(DESIGN_WIDTH / 2, DESIGN_HEIGHT / 2));
-    popup->setColor(isJokerBonus ? Color3B(255, 215, 0) : Color3B::WHITE);
-    popup->setScale(0.5f);
-    addChild(popup, 100);
-    
-    auto scaleUp = ScaleTo::create(0.2f, 1.5f);
-    auto scaleDown = ScaleTo::create(0.1f, 1.2f);
-    auto fadeOut = FadeOut::create(0.5f);
-    auto moveUp = MoveBy::create(0.8f, Vec2(0, 100));
-    
-    auto spawn = Spawn::create(moveUp, fadeOut, nullptr);
-    auto sequence = Sequence::create(scaleUp, scaleDown, spawn, RemoveSelf::create(), nullptr);
-    
-    popup->runAction(sequence);
+    auto popup = Label::createWithSystemFont(text, "Arial", 42);
+    if (popup) {
+        popup->setPosition(Vec2(DESIGN_WIDTH / 2, DESIGN_HEIGHT / 2));
+        popup->setColor(isJokerBonus ? Color3B(255, 215, 0) : Color3B::WHITE);
+        popup->setScale(0.5f);
+        addChild(popup, 100);
+        
+        auto scaleUp = ScaleTo::create(0.2f, 1.5f);
+        auto scaleDown = ScaleTo::create(0.1f, 1.2f);
+        auto fadeOut = FadeOut::create(0.5f);
+        auto moveUp = MoveBy::create(0.8f, Vec2(0, 100));
+        
+        auto spawn = Spawn::create(moveUp, fadeOut, nullptr);
+        auto sequence = Sequence::create(scaleUp, scaleDown, spawn, RemoveSelf::create(), nullptr);
+        
+        popup->runAction(sequence);
+    }
 }
 
 void GameView::createBackground()
@@ -121,12 +135,14 @@ void GameView::createHandPileArea()
 
 void GameView::createUndoButton()
 {
-    _undoButton = Button::create();
-    _undoButton->setTitleText("回退");
-    _undoButton->setTitleFontSize(36);
-    _undoButton->setPosition(Vec2(DESIGN_WIDTH - 120, DESIGN_HEIGHT - 80));
-    _undoButton->addClickEventListener(CC_CALLBACK_1(GameView::onUndoButtonClicked, this));
-    addChild(_undoButton, 10);
+    _undoButton = Button::create("images/card_general.png", "images/card_general.png");
+    if (_undoButton) {
+        _undoButton->setTitleText("回退");
+        _undoButton->setTitleFontSize(36);
+        _undoButton->setPosition(Vec2(DESIGN_WIDTH - 120, DESIGN_HEIGHT - 80));
+        _undoButton->addClickEventListener(CC_CALLBACK_1(GameView::onUndoButtonClicked, this));
+        addChild(_undoButton, 10);
+    }
     updateUndoButton(false);
 }
 
@@ -172,11 +188,13 @@ void GameView::updateTableauCards(const std::vector<Card>& cards)
     
     for (int i = 0; i < (int)cards.size(); ++i) {
         auto cv = CardView::create(cards[i], CARD_WIDTH, CARD_HEIGHT);
-        cv->setIndex(i);
-        cv->setPosition(getTableauCardPosition(i));
-        cv->setClickCallback([this](CardView* v) { onTableauCardClicked(v); });
-        _tableauArea->addChild(cv, i);
-        _tableauCardViews.push_back(cv);
+        if (cv) {
+            cv->setIndex(i);
+            cv->setPosition(getTableauCardPosition(i));
+            cv->setClickCallback([this](CardView* v) { onTableauCardClicked(v); });
+            _tableauArea->addChild(cv, i);
+            _tableauCardViews.push_back(cv);
+        }
     }
 }
 
@@ -201,16 +219,18 @@ void GameView::updateHandPileCards(const std::vector<Card>& cards, int topIndex)
         
         const Card& card = cards[cardIndex];
         auto cv = CardView::create(card, CARD_WIDTH, CARD_HEIGHT);
-        cv->setIndex(cardIndex);
-        cv->setPosition(getHandCardPosition(i));
-        // 标记是否为顶部牌
-        if (cardIndex == totalCards - 1) {
-            cv->setHighlighted(true);
+        if (cv) {
+            cv->setIndex(cardIndex);
+            cv->setPosition(getHandCardPosition(i));
+            // 标记是否为顶部牌
+            if (cardIndex == totalCards - 1) {
+                cv->setHighlighted(true);
+            }
+            // 点击回调
+            cv->setClickCallback([this](CardView* v) { onHandCardClicked(v); });
+            _handPileArea->addChild(cv, i);
+            _handCardViews.push_back(cv);
         }
-        // 点击回调
-        cv->setClickCallback([this](CardView* v) { onHandCardClicked(v); });
-        _handPileArea->addChild(cv, i);
-        _handCardViews.push_back(cv);
     }
 }
 

@@ -1,30 +1,18 @@
-#include "AppDelegate.h"
-#include "GameScene.h"
+#ifndef  _APP_DELEGATE_H_
+#define  _APP_DELEGATE_H_
 
-USING_NS_CC;
+#include "cocos2d.h"
 
-AppDelegate::AppDelegate() {}
-AppDelegate::~AppDelegate() {}
-
-bool AppDelegate::applicationDidFinishLaunching()
+class AppDelegate : private cocos2d::Application
 {
-    auto director = Director::getInstance();
-    auto glview = director->getOpenGLView();
-    
-    if (!glview) {
-        glview = GLViewImpl::createWithRect("Card Game", Rect(0, 0, 1080, 2080), 0.5f);
-        director->setOpenGLView(glview);
-    }
-    
-    glview->setDesignResolutionSize(1080, 2080, ResolutionPolicy::FIXED_WIDTH);
-    director->setDisplayStats(true);
-    director->setAnimationInterval(1.0f / 60.0f);
-    
-    auto scene = GameScene::createScene();
-    director->runWithScene(scene);
-    
-    return true;
-}
+public:
+    AppDelegate();
+    virtual ~AppDelegate();
 
-void AppDelegate::applicationDidEnterBackground() { Director::getInstance()->stopAnimation(); }
-void AppDelegate::applicationWillEnterForeground() { Director::getInstance()->startAnimation(); }
+    virtual void initGLContextAttrs();
+    virtual bool applicationDidFinishLaunching();
+    virtual void applicationDidEnterBackground();
+    virtual void applicationWillEnterForeground();
+};
+
+#endif
