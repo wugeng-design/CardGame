@@ -2,6 +2,7 @@
 #define __GAME_VIEW_H__
 
 #include "cocos2d.h"
+#include "ui/CocosGUI.h"
 #include "CardView.h"
 #include <vector>
 #include <functional>

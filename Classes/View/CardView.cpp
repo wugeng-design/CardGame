@@ -61,17 +61,21 @@ void CardView::setupUI()
         addChild(_cardFrame, 1);
     }
     
-    _rankLabel = Label::createWithTTF("", "fonts/arial.ttf", 28);
-    _rankLabel->setPosition(Vec2(-_cardWidth * 0.32f, _cardHeight * 0.36f));
-    addChild(_rankLabel, 2);
+    _rankLabel = Label::createWithSystemFont("", "Arial", 28);
+    if (_rankLabel) {
+        _rankLabel->setPosition(Vec2(-_cardWidth * 0.32f, _cardHeight * 0.36f));
+        addChild(_rankLabel, 2);
+    }
     
     _suitSprite = Sprite::create();
     _suitSprite->setPosition(Vec2(0, -_cardHeight * 0.1f));
     addChild(_suitSprite, 2);
     
-    _suitLabel = Label::createWithTTF("", "fonts/arial.ttf", 24);
-    _suitLabel->setPosition(Vec2(-_cardWidth * 0.32f, _cardHeight * 0.2f));
-    addChild(_suitLabel, 2);
+    _suitLabel = Label::createWithSystemFont("", "Arial", 24);
+    if (_suitLabel) {
+        _suitLabel->setPosition(Vec2(-_cardWidth * 0.32f, _cardHeight * 0.2f));
+        addChild(_suitLabel, 2);
+    }
     
     setContentSize(Size(_cardWidth, _cardHeight));
 }
