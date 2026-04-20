@@ -25,11 +25,13 @@ bool FlipCardCommand::execute()
 bool FlipCardCommand::undo()
 {
     if (!_executed) return false;
-    _gameData->setHandTopCard(_previousTopCard);
-    _gameData->setScore(_previousScore);
-    _gameData->setCombo(_previousCombo);
-    _executed = false;
-    return true;
+    if (_gameData->restoreFlippedCard(_cardIndex)) {
+        _gameData->setScore(_previousScore);
+        _gameData->setCombo(_previousCombo);
+        _executed = false;
+        return true;
+    }
+    return false;
 }
 
 std::string FlipCardCommand::getDescription() const

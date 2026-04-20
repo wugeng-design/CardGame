@@ -70,8 +70,18 @@ bool Card::canMatchWith(const Card& other) const
 {
     if (isJoker() || other.isJoker())
         return true;
-    int diff = std::abs(_rank - other.getRank());
-    return diff == 1;
+    
+    int rank1 = _rank;
+    int rank2 = other.getRank();
+    int diff = std::abs(rank1 - rank2);
+    
+    if (diff == 1)
+        return true;
+    
+    if ((rank1 == 1 && rank2 == 13) || (rank1 == 13 && rank2 == 1))
+        return true;
+    
+    return false;
 }
 
 bool Card::operator==(const Card& other) const

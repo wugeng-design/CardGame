@@ -29,6 +29,7 @@ public:
     
     bool flipHandCard(int index);
     bool canFlipHandCard(int index) const;
+    bool restoreFlippedCard(int originalIndex);
     bool canMatchTableauCard(int tableauIndex) const;
     bool matchTableauCard(int tableauIndex);
     void removeTableauCard(int index);

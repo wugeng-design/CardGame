@@ -30,6 +30,8 @@ public:
     
     void moveCardToHandTop(CardView* cardView, std::function<void()> onComplete = nullptr);
     CardView* getTableauCardView(int index);
+    CardView* getHandCardViewByGlobalIndex(int globalIndex);
+    int getHandDisplayIndexByGlobalIndex(int globalIndex) const;
     void updateUndoButton(bool canUndo);
     cocos2d::Vec2 getTableauCardPosition(int index) const;
     cocos2d::Vec2 getHandTopCardPosition() const;
@@ -54,11 +56,13 @@ private:
     
     static constexpr float DESIGN_WIDTH = 1080.0f;
     static constexpr float DESIGN_HEIGHT = 2080.0f;
-    static constexpr float TABLEAU_HEIGHT = 1500.0f;
-    static constexpr float HAND_PILE_HEIGHT = 580.0f;
+    static constexpr float TABLEAU_HEIGHT = 900.0f;
+    static constexpr float HAND_PILE_HEIGHT = 400.0f;
     static constexpr float CARD_WIDTH = 120.0f;
     static constexpr float CARD_HEIGHT = 168.0f;
     static constexpr int HAND_CARDS_DISPLAY = 5;
+    static constexpr float TABLEAU_TOP_MARGIN = 150.0f;
+    static constexpr float HAND_BOTTOM_MARGIN = 100.0f;
     
     cocos2d::Node* _tableauArea;
     cocos2d::Node* _handPileArea;

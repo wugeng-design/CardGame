@@ -25,6 +25,7 @@ public:
     bool undo() override;
     std::string getDescription() const override;
     std::string getType() const override { return "FlipCard"; }
+    int getOriginalIndex() const { return _cardIndex; }
     
 private:
     GameData* _gameData;
@@ -46,6 +47,7 @@ public:
     bool undo() override;
     std::string getDescription() const override;
     std::string getType() const override { return "MatchCard"; }
+    int getTableauIndex() const { return _tableauIndex; }
     
 private:
     GameData* _gameData;

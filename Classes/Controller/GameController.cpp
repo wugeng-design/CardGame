@@ -3,6 +3,10 @@
 #include <memory>
 #include <algorithm>
 
+// 前向声明
+class MatchCardCommand;
+class FlipCardCommand;
+
 GameController* GameController::create(GameView* view)
 {
     GameController* controller = new GameController(view);
@@ -94,6 +98,13 @@ void GameController::executeFlipWithAnimation(int handIndex)
 {
     _isAnimating = true;
     
+    // 在执行命令前获取被点击的牌的 CardView（因为执行命令后全局索引会改变）
+    CardView* cardView = nullptr;
+    if (_gameView)
+    {
+        cardView = _gameView->getHandCardViewByGlobalIndex(handIndex);
+    }
+    
     // 翻牌会中断连击
     int previousScore = _gameData->getScore();
     int previousCombo = _gameData->getCombo();
@@ -109,8 +120,20 @@ void GameController::executeFlipWithAnimation(int handIndex)
     if (_commandManager->executeCommand(std::move(command)))
     {
         _gameView->updateUndoButton(_commandManager->canUndo());
-        refreshHandPileView();
-        _isAnimating = false;
+        
+        // 播放翻牌动画：被点击的牌 MoveTo 到顶部位置
+        if (cardView && _gameView)
+        {
+            _gameView->moveCardToHandTop(cardView, [this]() {
+                refreshHandPileView();
+                _isAnimating = false;
+            });
+        }
+        else
+        {
+            refreshHandPileView();
+            _isAnimating = false;
+        }
     }
     else
     {
@@ -124,13 +147,109 @@ void GameController::onUndo()
     
     if (_commandManager->canUndo())
     {
-        _commandManager->undoLastCommand();
-        updateView();
+        // 获取最后一条命令的类型
+        auto& undoStack = _commandManager->getUndoStack();
+        if (undoStack.empty()) return;
         
-        // 更新回退按钮状态
-        if (_gameView)
+        const Command* lastCommand = undoStack.top().get();
+        std::string commandType = lastCommand->getType();
+        
+        // 保存需要的信息
+        CardView* cardToAnimate = nullptr;
+        cocos2d::Vec2 originalPosition;
+        
+        if (commandType == "MatchCard")
         {
-            _gameView->updateUndoButton(_commandManager->canUndo());
+            // 回退匹配操作：牌从手牌顶部回到桌面原位置
+            if (_gameView)
+            {
+                // 获取当前顶部牌的 CardView
+                auto handCards = _gameData->getHandPile();
+                if (!handCards.empty())
+                {
+                    int topIndex = handCards.size() - 1;
+                    cardToAnimate = _gameView->getHandCardViewByGlobalIndex(topIndex);
+                    if (cardToAnimate)
+                    {
+                        // 从 MatchCardCommand 中获取 tableauIndex
+                        const MatchCardCommand* matchCommand = dynamic_cast<const MatchCardCommand*>(lastCommand);
+                        if (matchCommand)
+                        {
+                            int tableauIndex = matchCommand->getTableauIndex();
+                            originalPosition = _gameView->getTableauCardPosition(tableauIndex);
+                        }
+                        else
+                        {
+                            originalPosition = _gameView->getTableauCardPosition(0); // 临时默认位置
+                        }
+                    }
+                }
+            }
+        }
+        else if (commandType == "FlipCard")
+        {
+            // 回退翻牌操作：牌从顶部回到手牌中的原位置
+            if (_gameView)
+            {
+                // 获取当前顶部牌的 CardView
+                auto handCards = _gameData->getHandPile();
+                if (!handCards.empty())
+                {
+                    int topIndex = handCards.size() - 1;
+                    cardToAnimate = _gameView->getHandCardViewByGlobalIndex(topIndex);
+                    if (cardToAnimate)
+                    {
+                        // 从 FlipCardCommand 中获取 originalIndex
+                        const FlipCardCommand* flipCommand = dynamic_cast<const FlipCardCommand*>(lastCommand);
+                        if (flipCommand)
+                        {
+                            int originalIndex = flipCommand->getOriginalIndex();
+                            // 计算手牌中的原始位置（相对于手牌区的本地坐标）
+                            // 由于手牌区显示的是最后 HAND_CARDS_DISPLAY 张牌，
+                            // 我们需要计算显示索引
+                            int displayIndex = _gameView->getHandDisplayIndexByGlobalIndex(originalIndex);
+                            if (displayIndex >= 0)
+                            {
+                                originalPosition = _gameView->getHandCardPosition(displayIndex);
+                            }
+                            else
+                            {
+                                originalPosition = _gameView->getHandCardPosition(0); // 临时默认位置
+                            }
+                        }
+                        else
+                        {
+                            originalPosition = _gameView->getHandCardPosition(0); // 临时默认位置
+                        }
+                    }
+                }
+            }
+        }
+        
+        // 执行回退
+        _commandManager->undoLastCommand();
+        
+        // 播放回退动画
+        if (cardToAnimate && _gameView)
+        {
+            _isAnimating = true;
+            cardToAnimate->moveTo(originalPosition, 0.3f, [this]() {
+                updateView();
+                if (_gameView)
+                {
+                    _gameView->updateUndoButton(_commandManager->canUndo());
+                }
+                _isAnimating = false;
+            });
+        }
+        else
+        {
+            // 如果没有 CardView 或位置信息，直接刷新视图
+            updateView();
+            if (_gameView)
+            {
+                _gameView->updateUndoButton(_commandManager->canUndo());
+            }
         }
     }
 }
