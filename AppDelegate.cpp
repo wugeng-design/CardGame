@@ -3,7 +3,7 @@
 
 USING_NS_CC;
 
-static cocos2d::Size designResolutionSize = cocos2d::Size(1080, 2080);
+static cocos2d::Size designResolutionSize = cocos2d::Size(1080, 1600);
 
 AppDelegate::AppDelegate() {}
 AppDelegate::~AppDelegate() {}
