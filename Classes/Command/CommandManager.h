@@ -17,6 +17,7 @@ public:
     int getUndoCount() const;
     void clearHistory();
     std::string getLastCommandDescription() const;
+    const std::stack<std::unique_ptr<Command>>& getUndoStack() const { return _undoStack; }
 
 private:
     std::stack<std::unique_ptr<Command>> _undoStack;

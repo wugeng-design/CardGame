@@ -111,6 +111,17 @@ bool GameData::flipHandCard(int index)
     return true;
 }
 
+bool GameData::restoreFlippedCard(int originalIndex)
+{
+    if (_handPile.empty()) return false;
+    if (originalIndex < 0 || originalIndex >= static_cast<int>(_handPile.size())) return false;
+    
+    Card card = _handPile.back();
+    _handPile.pop_back();
+    _handPile.insert(_handPile.begin() + originalIndex, card);
+    return true;
+}
+
 bool GameData::canMatchTableauCard(int tableauIndex) const
 {
     if (tableauIndex < 0 || tableauIndex >= static_cast<int>(_tableauCards.size()))

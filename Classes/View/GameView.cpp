@@ -121,15 +121,17 @@ void GameView::createBackground()
 void GameView::createTableauArea()
 {
     _tableauArea = Node::create();
-    _tableauArea->setPosition(Vec2(DESIGN_WIDTH/2, DESIGN_HEIGHT - TABLEAU_HEIGHT/2));
+    _tableauArea->setPosition(Vec2(DESIGN_WIDTH/2, DESIGN_HEIGHT - TABLEAU_TOP_MARGIN - TABLEAU_HEIGHT/2));
     addChild(_tableauArea, 1);
 }
 
 void GameView::createHandPileArea()
 {
     _handPileArea = Node::create();
-    // 手牌区位于底部
-    _handPileArea->setPosition(Vec2(DESIGN_WIDTH/2, HAND_PILE_HEIGHT/2 + 80));
+    float tableauBottom = DESIGN_HEIGHT - TABLEAU_TOP_MARGIN - TABLEAU_HEIGHT;
+    float spacing = 80.0f;
+    float handPileCenter = tableauBottom - spacing - HAND_PILE_HEIGHT/2;
+    _handPileArea->setPosition(Vec2(DESIGN_WIDTH/2, handPileCenter));
     addChild(_handPileArea, 2);
 }
 
@@ -267,6 +269,26 @@ void GameView::onHandCardClicked(CardView* cardView)
 CardView* GameView::getTableauCardView(int i)
 {
     return (i >= 0 && i < (int)_tableauCardViews.size()) ? _tableauCardViews[i] : nullptr;
+}
+
+CardView* GameView::getHandCardViewByGlobalIndex(int globalIndex)
+{
+    for (auto v : _handCardViews) {
+        if (v && v->getIndex() == globalIndex) {
+            return v;
+        }
+    }
+    return nullptr;
+}
+
+int GameView::getHandDisplayIndexByGlobalIndex(int globalIndex) const
+{
+    for (int i = 0; i < (int)_handCardViews.size(); ++i) {
+        if (_handCardViews[i] && _handCardViews[i]->getIndex() == globalIndex) {
+            return i;
+        }
+    }
+    return -1;
 }
 
 void GameView::moveCardToHandTop(CardView* cv, std::function<void()> cb)
