@@ -55,14 +55,14 @@ private:
     void onUndoButtonClicked(cocos2d::Ref* sender);
     
     static constexpr float DESIGN_WIDTH = 1080.0f;
-    static constexpr float DESIGN_HEIGHT = 2080.0f;
-    static constexpr float TABLEAU_HEIGHT = 900.0f;
-    static constexpr float HAND_PILE_HEIGHT = 400.0f;
-    static constexpr float CARD_WIDTH = 120.0f;
-    static constexpr float CARD_HEIGHT = 168.0f;
+    static constexpr float DESIGN_HEIGHT = 1600.0f; // 减小游戏区域高度
+    static constexpr float TABLEAU_HEIGHT = 700.0f; // 减小主排区高度
+    static constexpr float HAND_PILE_HEIGHT = 350.0f; // 减小手牌区高度
+    static constexpr float CARD_WIDTH = 100.0f; // 减小卡牌宽度
+    static constexpr float CARD_HEIGHT = 140.0f; // 减小卡牌高度
     static constexpr int HAND_CARDS_DISPLAY = 5;
-    static constexpr float TABLEAU_TOP_MARGIN = 150.0f;
-    static constexpr float HAND_BOTTOM_MARGIN = 100.0f;
+    static constexpr float TABLEAU_TOP_MARGIN = 100.0f; // 减小顶部边距
+    static constexpr float HAND_BOTTOM_MARGIN = 80.0f;
     
     cocos2d::Node* _tableauArea;
     cocos2d::Node* _handPileArea;
@@ -70,6 +70,7 @@ private:
     std::vector<CardView*> _handCardViews;
     CardView* _handTopCardView;
     cocos2d::ui::Button* _undoButton;
+    cocos2d::LayerColor* _undoButtonBg;
     
     cocos2d::Label* _scoreLabel;
     cocos2d::Label* _comboLabel;

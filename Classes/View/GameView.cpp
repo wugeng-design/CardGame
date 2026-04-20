@@ -14,7 +14,7 @@ constexpr int GameView::HAND_CARDS_DISPLAY;
 
 GameView::GameView() 
     : _tableauArea(nullptr), _handPileArea(nullptr)
-    , _handTopCardView(nullptr), _undoButton(nullptr)
+    , _handTopCardView(nullptr), _undoButton(nullptr), _undoButtonBg(nullptr)
     , _scoreLabel(nullptr), _comboLabel(nullptr)
 {}
 
@@ -137,11 +137,30 @@ void GameView::createHandPileArea()
 
 void GameView::createUndoButton()
 {
-    _undoButton = Button::create("images/card_general.png", "images/card_general.png");
+    // 使用普通按钮，设置透明背景，通过颜色来显示
+    _undoButton = Button::create();
     if (_undoButton) {
         _undoButton->setTitleText("回退");
-        _undoButton->setTitleFontSize(36);
-        _undoButton->setPosition(Vec2(DESIGN_WIDTH - 120, DESIGN_HEIGHT - 80));
+        _undoButton->setTitleFontSize(30); // 减小字体大小
+        _undoButton->setContentSize(Size(100, 140)); // 匹配新的卡牌大小
+        _undoButton->setTitleColor(Color3B(0, 0, 0));
+        
+        // 创建一个背景精灵
+        _undoButtonBg = LayerColor::create(Color4B(220, 220, 220, 255), 100, 140);
+        _undoButtonBg->setPosition(Vec2(-50, -70)); // 相对于按钮中心的偏移
+        _undoButton->addChild(_undoButtonBg, -1);
+        
+        // 计算位置：手牌区右侧，间隔50px
+        float tableauBottom = DESIGN_HEIGHT - TABLEAU_TOP_MARGIN - TABLEAU_HEIGHT;
+        float spacing = 80.0f;
+        float handPileCenter = tableauBottom - spacing - HAND_PILE_HEIGHT/2;
+        
+        // 计算手牌区最右侧位置
+        float handPileRight = DESIGN_WIDTH/2 + (HAND_CARDS_DISPLAY - 1) * (CARD_WIDTH + 5) + CARD_WIDTH/2;
+        // 回退按钮位置：手牌区右侧 + 50px间隔 + 按钮半宽
+        float buttonX = handPileRight + 50 + 50; // 50px间隔 + 按钮半宽(50)
+        
+        _undoButton->setPosition(Vec2(buttonX, handPileCenter));
         _undoButton->addClickEventListener(CC_CALLBACK_1(GameView::onUndoButtonClicked, this));
         addChild(_undoButton, 10);
     }
@@ -154,7 +173,10 @@ void GameView::updateUndoButton(bool can)
 {
     if (_undoButton) {
         _undoButton->setEnabled(can);
-        _undoButton->setTitleColor(can ? Color3B::WHITE : Color3B(128,128,128));
+        _undoButton->setTitleColor(can ? Color3B(0, 0, 0) : Color3B(128,128,128));
+        if (_undoButtonBg) {
+            _undoButtonBg->setColor(can ? Color3B(220, 220, 220) : Color3B(200, 200, 200));
+        }
     }
 }
 
